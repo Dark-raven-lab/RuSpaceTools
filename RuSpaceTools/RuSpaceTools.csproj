@@ -1,0 +1,125 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{C43EF831-E1FD-4427-978F-A464E0715F20}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>RuSpaceTools</RootNamespace>
+    <AssemblyName>RuSpaceTools</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <FileAlignment>512</FileAlignment>
+    <Deterministic>true</Deterministic>
+    <LangVersion>8</LangVersion>
+    <!-- the server's assemblies are 64-bit -->
+    <PlatformTarget>x64</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <!-- the Torch server the plugin is built against: msbuild /p:TorchDir=... for another one -->
+    <TorchDir Condition=" '$(TorchDir)' == '' ">C:\Server-SE\Torch</TorchDir>
+    <GameDir>$(TorchDir)\DedicatedServer64</GameDir>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="HavokWrapper">
+      <HintPath>$(GameDir)\HavokWrapper.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="NLog">
+      <HintPath>$(TorchDir)\NLog.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Sandbox.Common">
+      <HintPath>$(GameDir)\Sandbox.Common.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Sandbox.Game">
+      <HintPath>$(GameDir)\Sandbox.Game.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.Game">
+      <HintPath>$(GameDir)\SpaceEngineers.Game.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="SpaceEngineers.ObjectBuilders">
+      <HintPath>$(GameDir)\SpaceEngineers.ObjectBuilders.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Torch">
+      <HintPath>$(TorchDir)\Torch.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="Torch.API">
+      <HintPath>$(TorchDir)\Torch.API.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="VRage">
+      <HintPath>$(GameDir)\VRage.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="VRage.Game">
+      <HintPath>$(GameDir)\VRage.Game.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="VRage.Library">
+      <HintPath>$(GameDir)\VRage.Library.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="VRage.Math">
+      <HintPath>$(GameDir)\VRage.Math.dll</HintPath>
+      <Private>False</Private>
+    </Reference>
+    <Reference Include="PresentationCore" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Xml" />
+    <Reference Include="WindowsBase" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="RuSpaceToolsPlugin.cs" />
+    <Compile Include="Commands\ClaimCommand.cs" />
+    <Compile Include="Commands\ConvertCommand.cs" />
+    <Compile Include="Commands\EconomyCommands.cs" />
+    <Compile Include="Commands\FixRespawnCommand.cs" />
+    <Compile Include="Commands\GridCleanVoxelsCommand.cs" />
+    <Compile Include="Commands\GridFlipCommand.cs" />
+    <Compile Include="Commands\GridLiftCommand.cs" />
+    <Compile Include="Commands\GridSaleCommands.cs" />
+    <Compile Include="Commands\HackNoiseCommands.cs" />
+    <Compile Include="Commands\PlanetCommands.cs" />
+    <Compile Include="Commands\StationCommands.cs" />
+    <Compile Include="Commands\ZoneCommands.cs" />
+    <Compile Include="Config\ConfigControl.cs" />
+    <Compile Include="Config\ConfigFile.cs" />
+    <Compile Include="Features\EconomyLog.cs" />
+    <Compile Include="Features\HackNoise.cs" />
+    <Compile Include="Features\PlanetGpsOnJoin.cs" />
+    <Compile Include="Patches\ChatBroadcasterPatch.cs" />
+    <Compile Include="Patches\StationNpcCount.cs" />
+    <Compile Include="Patches\StationSafeZoneBlacklist.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Utils\Confirmations.cs" />
+    <Compile Include="Utils\Grids.cs" />
+    <Compile Include="Utils\Money.cs" />
+    <Compile Include="Utils\Ownership.cs" />
+    <Compile Include="Utils\Players.cs" />
+    <Compile Include="Utils\PluginCommandModule.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
