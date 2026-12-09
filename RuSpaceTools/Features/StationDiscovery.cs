@@ -21,6 +21,7 @@ namespace RuSpaceTools
         // by Steam id: ids of the stations the player is within the radius of; touched on the game thread only
         private static readonly Dictionary<ulong, HashSet<long>> inside = new Dictionary<ulong, HashSet<long>>();
         private static readonly List<(MyFaction Faction, IMyFactionStation Station)> stations = new List<(MyFaction, IMyFactionStation)>();
+        private static readonly HashSet<long> stationIds = new HashSet<long>();
         private static MyPlayerCollection players;
 
         public static void Start()
@@ -35,6 +36,8 @@ namespace RuSpaceTools
                 players.PlayersChanged -= OnPlayersChanged;
             players = null;
             inside.Clear();
+            stations.Clear();
+            stationIds.Clear();
         }
 
         // a player who left is checked again on the next join
@@ -55,13 +58,21 @@ namespace RuSpaceTools
             }
 
             stations.Clear();
+            stationIds.Clear();
             foreach (MyFaction faction in Stations.EconomyFactions())
             {
                 if (!config.StationDiscoveryPirates && Stations.IsPirate(faction))
                     continue;
                 foreach (IMyFactionStation station in faction.Stations)
+                {
                     stations.Add((faction, station));
+                    stationIds.Add(station.Id);
+                }
             }
+            // stations no longer checked (pirates switched off, removed) leave the lists, so switching back on
+            // counts a player standing there as just arrived
+            foreach (HashSet<long> near in inside.Values)
+                near.RemoveWhere(id => !stationIds.Contains(id));
             if (stations.Count == 0)
                 return;
 
