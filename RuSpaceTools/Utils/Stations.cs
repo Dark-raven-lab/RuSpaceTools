@@ -82,7 +82,7 @@ namespace RuSpaceTools
             return Vector3D.Round(station.Position, 0);
         }
 
-        // a mark at the station's spot, whatever its name and colour (rounded to whole meters, as GpsCoords)
+        // a mark at the spot of a station whose GpsCoords these are, whatever its name and colour
         public static bool AtStation(IMyGps gps, Vector3D stationCoords)
         {
             return Vector3D.Round(gps.Coords, 0) == stationCoords;
@@ -91,11 +91,6 @@ namespace RuSpaceTools
         public static bool IsStationGps(IMyGps gps)
         {
             return GpsNamePrefix.IsMatch(gps.Name ?? "");
-        }
-
-        public static bool SameSpot(Vector3D a, Vector3D b)
-        {
-            return Vector3D.DistanceSquared(a, b) < 1;
         }
     }
 }

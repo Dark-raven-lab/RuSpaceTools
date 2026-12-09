@@ -701,7 +701,7 @@ namespace RuSpaceTools
             // a copy: the game hands out a shared list
             List<IMyGps> existing = MyAPIGateway.Session.GPS.GetGpsList(identityId).ToList();
 
-            foreach (IMyGps gps in existing.Where(g => Stations.IsStationGps(g) && inRange(g.Coords) && !stationCoords.Any(c => Stations.SameSpot(g.Coords, c))).ToList())
+            foreach (IMyGps gps in existing.Where(g => Stations.IsStationGps(g) && inRange(g.Coords) && !stationCoords.Any(c => Stations.AtStation(g, c))).ToList())
             {
                 MyAPIGateway.Session.GPS.RemoveGps(identityId, gps);
                 existing.Remove(gps);
@@ -718,7 +718,7 @@ namespace RuSpaceTools
                     string name = Stations.GpsName(faction, station);
                     Color color = Stations.GpsColor(faction);
                     // only our own mark counts: contracts and the market screen put their GPS exactly on the station too
-                    IMyGps gps = existing.FirstOrDefault(g => Stations.IsStationGps(g) && Stations.SameSpot(g.Coords, coords));
+                    IMyGps gps = existing.FirstOrDefault(g => Stations.IsStationGps(g) && Stations.AtStation(g, coords));
                     if (gps != null)
                     {
                         // marks given earlier: "[TAG][Type]" order, all orange; the player's HUD choice stays

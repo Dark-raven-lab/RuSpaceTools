@@ -15,6 +15,7 @@ namespace RuSpaceTools
     {
         // station id -> the grid of it whose beacons are labeled; touched on the game thread only
         private static readonly Dictionary<long, long> labeled = new Dictionary<long, long>();
+        private static readonly HashSet<long> tmpSeen = new HashSet<long>();
         private static readonly List<long> tmpGone = new List<long>();
 
         public static void Stop()
@@ -29,17 +30,16 @@ namespace RuSpaceTools
             if (!on && labeled.Count == 0)
                 return;
 
-            var current = new HashSet<long>();
             foreach (MyFaction faction in Stations.EconomyFactions())
             {
                 foreach (IMyFactionStation station in faction.Stations)
                 {
-                    current.Add(station.Id);
+                    tmpSeen.Add(station.Id);
                     long gridId = station.StationEntityId;
-                    bool done = labeled.TryGetValue(station.Id, out long labeledGrid);
+                    bool isLabeled = labeled.TryGetValue(station.Id, out long labeledGrid);
                     if (!on)
                     {
-                        if (done)
+                        if (isLabeled)
                         {
                             Label(labeledGrid, faction, station, false);
                             labeled.Remove(station.Id);
@@ -51,7 +51,7 @@ namespace RuSpaceTools
                         labeled.Remove(station.Id);
                         continue;
                     }
-                    if (done && labeledGrid == gridId)
+                    if (isLabeled && labeledGrid == gridId)
                         continue;
                     // a spawn in progress or a closing grid: try again next time
                     if (Label(gridId, faction, station, true))
@@ -61,11 +61,12 @@ namespace RuSpaceTools
 
             // stations removed by admins
             foreach (long stationId in labeled.Keys)
-                if (!current.Contains(stationId))
+                if (!tmpSeen.Contains(stationId))
                     tmpGone.Add(stationId);
             foreach (long stationId in tmpGone)
                 labeled.Remove(stationId);
             tmpGone.Clear();
+            tmpSeen.Clear();
         }
 
         // Sets (or, with set false, clears our own) HUD text on the grid's beacons and antennas; false if the grid is not there.
@@ -77,25 +78,21 @@ namespace RuSpaceTools
             int beacons = 0, antennas = 0;
             try
             {
-                foreach (MyBeacon beacon in grid.GetFatBlocks<MyBeacon>())
+                foreach (Sandbox.ModAPI.Ingame.IMyBeacon beacon in grid.GetFatBlocks<MyBeacon>())
                 {
-                    var hud = (Sandbox.ModAPI.Ingame.IMyBeacon)beacon;
-                    string current = hud.HudText;
-                    if (Apply(ref current, text, set))
-                    {
-                        hud.HudText = current;
-                        beacons++;
-                    }
+                    string hudText = NewHudText(beacon.HudText, text, set);
+                    if (hudText == null)
+                        continue;
+                    beacon.HudText = hudText;
+                    beacons++;
                 }
-                foreach (MyRadioAntenna antenna in grid.GetFatBlocks<MyRadioAntenna>())
+                foreach (Sandbox.ModAPI.Ingame.IMyRadioAntenna antenna in grid.GetFatBlocks<MyRadioAntenna>())
                 {
-                    var hud = (Sandbox.ModAPI.Ingame.IMyRadioAntenna)antenna;
-                    string current = hud.HudText;
-                    if (Apply(ref current, text, set))
-                    {
-                        hud.HudText = current;
-                        antennas++;
-                    }
+                    string hudText = NewHudText(antenna.HudText, text, set);
+                    if (hudText == null)
+                        continue;
+                    antenna.HudText = hudText;
+                    antennas++;
                 }
             }
             catch (Exception ex)
@@ -107,16 +104,12 @@ namespace RuSpaceTools
             return true;
         }
 
-        // the new HUD text: ours when setting; empty when clearing, only where it is still ours
-        private static bool Apply(ref string current, string text, bool set)
+        // the HUD text to write: ours when setting; empty when clearing, only where it is still ours; null - leave as is
+        private static string NewHudText(string current, string text, bool set)
         {
             if (set)
-                current = text;
-            else if (current == text)
-                current = "";
-            else
-                return false;
-            return true;
+                return text;
+            return current == text ? "" : null;
         }
     }
 }
