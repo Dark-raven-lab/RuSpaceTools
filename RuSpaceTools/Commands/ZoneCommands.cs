@@ -82,7 +82,7 @@ namespace RuSpaceTools
         {
             MyFactionStation station = ZoneStation(zone, out MyFaction faction);
             if (station != null)
-                return $"станция экономики [{faction.Tag}] {StationCommands.StationName(station)}";
+                return $"станция экономики [{faction.Tag}] {Stations.Name(station)}";
             if (zone.SafeZoneBlockId == 0)
                 return "без блока";
             if (!MyEntities.TryGetEntityById(zone.SafeZoneBlockId, out MyCubeBlock block))

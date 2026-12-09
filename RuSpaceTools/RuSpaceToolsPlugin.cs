@@ -63,6 +63,11 @@ namespace RuSpaceTools
                 GridSaleCommands.Update();
                 PlanetGpsOnJoin.Update();
             }
+            if (ticks % 100 == 0)
+            {
+                StationDiscovery.Update();
+                StationBeacons.Update();
+            }
         }
 
         private static void OnSessionStateChanged(ITorchSession session, TorchSessionState state)
@@ -73,6 +78,7 @@ namespace RuSpaceTools
                 EconomyLog.Start();
                 HackNoise.Start();
                 PlanetGpsOnJoin.Start();
+                StationDiscovery.Start();
                 Patches.StationSafeZoneBlacklist.ScheduleExistingZonesPass();
             }
             else if (state == TorchSessionState.Unloading)
@@ -80,6 +86,8 @@ namespace RuSpaceTools
                 EconomyLog.Stop();
                 HackNoise.Stop();
                 PlanetGpsOnJoin.Stop();
+                StationDiscovery.Stop();
+                StationBeacons.Stop();
                 GridCleanVoxelsCommand.Clear();
                 GridLiftCommand.Clear();
                 Patches.StationNpcCount.Reset();

@@ -110,6 +110,8 @@
     <Compile Include="Features\EconomyLog.cs" />
     <Compile Include="Features\HackNoise.cs" />
     <Compile Include="Features\PlanetGpsOnJoin.cs" />
+    <Compile Include="Features\StationBeacons.cs" />
+    <Compile Include="Features\StationDiscovery.cs" />
     <Compile Include="Patches\ChatBroadcasterPatch.cs" />
     <Compile Include="Patches\StationNpcCount.cs" />
     <Compile Include="Patches\StationSafeZoneBlacklist.cs" />
@@ -120,6 +122,7 @@
     <Compile Include="Utils\Ownership.cs" />
     <Compile Include="Utils\Players.cs" />
     <Compile Include="Utils\PluginCommandModule.cs" />
+    <Compile Include="Utils\Stations.cs" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

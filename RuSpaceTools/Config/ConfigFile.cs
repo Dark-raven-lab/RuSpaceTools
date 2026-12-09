@@ -48,6 +48,32 @@ namespace RuSpaceTools
             Description = "Сколько NPC-персонажей (экипаж) игра держит на каждой торговой станции. 0 — станции без экипажа, -1 (или любое отрицательное) — как задано в игре (у станций игры по 4). Станциям, у которых в игре экипажа нет, плагин его не добавляет.\nЗаменяет мод «Keen NPC Stations - No Characters» (3800989207) — после установки плагина мод нужно убрать из мира.\nПри загрузке мира с 0 игра сама удаляет экипаж, оставшийся с прошлой сессии.\nВо время работы сервера: увеличение (например с 0 до 3) за несколько секунд заселяет все станции, у которых экипажа ещё нет; уменьшение действует на станции, которые появятся после него, а у остальных — после рестарта.")]
         public int StationNpcCount { get => stationNpcCount; set => SetValue(ref stationNpcCount, value); }
 
+        private bool stationDiscovery = true;
+        private double stationDiscoveryRadius = 5000;
+        private bool stationDiscoveryChat = true;
+        private bool stationDiscoveryPirates = true;
+        private bool stationBeaconType = true;
+
+        [Display(GroupName = "Экономика/Обнаружение станций", Order = 150, Name = "Метка при обнаружении станции",
+            Description = "Когда игрок подлетает к торговой станции ближе радиуса ниже, плагин проверяет его GPS-метки. Если на координатах станции (с точностью до метра) у игрока нет ни одной метки — создаёт метку «[Тип][ТЕГ] Имя станции» с цветом по типу фракции, как !eco gps.\nЛюбая метка на этих координатах (своя, из датапада, контракта, рынка) считается меткой станции: плагин её не трогает, название и цвет игрок может менять.\nПроверка один раз при входе в радиус: удалённая игроком метка вернётся при следующем подлёте (после отлёта дальше радиуса + 500 м).\nИгроки без персонажа (мёртвые, на экране возрождения) не проверяются.")]
+        public bool StationDiscovery { get => stationDiscovery; set => SetValue(ref stationDiscovery, value); }
+
+        [Display(GroupName = "Экономика/Обнаружение станций", Order = 152, Name = "Радиус обнаружения, м",
+            Description = "На каком расстоянии от станции игрок её обнаруживает. Выходом из радиуса считается удаление дальше радиуса + 500 м.")]
+        public double StationDiscoveryRadius { get => stationDiscoveryRadius; set => SetValue(ref stationDiscoveryRadius, value); }
+
+        [Display(GroupName = "Экономика/Обнаружение станций", Order = 154, Name = "Сообщение в чат",
+            Description = "Писать игроку в чат об обнаруженной станции, когда плагин создаёт новую метку. Отправитель — «Имя отправителя» из раздела «Сообщения и лог».")]
+        public bool StationDiscoveryChat { get => stationDiscoveryChat; set => SetValue(ref stationDiscoveryChat, value); }
+
+        [Display(GroupName = "Экономика/Обнаружение станций", Order = 156, Name = "Метки пиратских станций",
+            Description = "Создавать метки и для станций фракций с типом Pirate.")]
+        public bool StationDiscoveryPirates { get => stationDiscoveryPirates; set => SetValue(ref stationDiscoveryPirates, value); }
+
+        [Display(GroupName = "Экономика/Обнаружение станций", Order = 158, Name = "Тип станции на маяке",
+            Description = "Маяки торговой станции показывают на HUD и в списке целей прыжкового двигателя текст «[Тип] Имя станции» (поле «Текст на HUD» маяка; имя блока не меняется). Тег фракции HUD добавляет сам.\nГрид станции пересоздаётся каждый раз, когда игрок прилетает в её район, подпись ставится при каждом появлении грида.\nПри выключении подпись убирается с маяков, которые подписал плагин.")]
+        public bool StationBeaconType { get => stationBeaconType; set => SetValue(ref stationBeaconType, value); }
+
         private bool claim = false;
         private int claimPercent = 70;
         private bool claimOnlyForLeaders = true;

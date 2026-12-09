@@ -2,5 +2,5 @@
 <PluginManifest xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <Name>RuSpaceTools</Name>
   <Guid>064541d2-6474-4b14-9f20-70ec452c7c4e</Guid>
-  <Version>v1.4.2</Version>
+  <Version>v1.4.3</Version>
 </PluginManifest>

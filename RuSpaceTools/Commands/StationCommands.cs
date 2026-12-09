@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using System.Reflection;
 using System.Text;
-using System.Text.RegularExpressions;
 using Sandbox.Definitions;
 using Sandbox.Game.Entities;
 using Sandbox.Game.Entities.Character;
@@ -31,47 +30,6 @@ namespace RuSpaceTools
     // so each command body goes through RunOnGameThread.
     public class StationCommands : PluginCommandModule
     {
-        private static readonly Regex StationGpsName = new Regex(@"^\[[^\]]+\]\[[^\]]+\] ");
-
-        // NPC factions taking part in the economy: miners, traders, builders, military, pirates and modded types
-        private static bool IsEconomyFaction(MyFaction faction)
-        {
-            string type = faction.FactionTypeString;
-            return !string.IsNullOrEmpty(type) && type != "None" && type != "PlayerMade";
-        }
-
-        private static IEnumerable<MyFaction> EconomyFactions()
-        {
-            return MySession.Static.Factions.Select(pair => pair.Value).Where(IsEconomyFaction).OrderBy(f => f.Tag);
-        }
-
-        private static string FactionTypeName(MyFaction faction)
-        {
-            switch (faction.FactionTypeString)
-            {
-                case "Miner": return "шахтёры";
-                case "Trader": return "торговцы";
-                case "Builder": return "строители";
-                case "Military": return "военные";
-                case "Pirate": return "пираты";
-                default: return faction.FactionTypeString;
-            }
-        }
-
-        // !eco gps mark colour by faction type; miners keep the orange vanilla uses for station GPS
-        private static Color StationGpsColor(MyFaction faction)
-        {
-            switch (faction.FactionTypeString)
-            {
-                case "Pirate": return new Color(230, 40, 40);
-                case "Military": return new Color(40, 110, 255);
-                case "Trader": return new Color(255, 210, 0);
-                case "Miner": return new Color(255, 140, 0);
-                case "Builder": return new Color(60, 200, 80);
-                default: return new Color(170, 170, 170);
-            }
-        }
-
         private static string StationTypeName(MyStationTypeEnum type)
         {
             switch (type)
@@ -82,12 +40,6 @@ namespace RuSpaceTools
                 case MyStationTypeEnum.MiningStation: return "шахтёрская";
                 default: return type.ToString();
             }
-        }
-
-        // vanilla leaves the name empty when it runs out of names for a faction type
-        internal static string StationName(IMyFactionStation station)
-        {
-            return string.IsNullOrEmpty(station.Name) ? station.Type.ToString() : station.Name;
         }
 
         private static MyStationsListDefinition StationsList(MyStationTypeEnum type)
@@ -250,7 +202,7 @@ namespace RuSpaceTools
                 Respond("В мире нет станций.");
                 return false;
             }
-            description = $"[{faction.Tag}] {StationName(station)} — {StationTypeName(station.Type)}, {distance:0} м";
+            description = $"[{faction.Tag}] {Stations.Name(station)} — {StationTypeName(station.Type)}, {distance:0} м";
             if (meters > 0 && distance > meters)
             {
                 Respond($"В радиусе {meters} м станций нет. Ближайшая: {description}.");
@@ -309,7 +261,7 @@ namespace RuSpaceTools
                     return;
 
                 var sb = new StringBuilder();
-                sb.AppendLine($"Фракция: [{faction.Tag}] {faction.Name} — {FactionTypeName(faction)}");
+                sb.AppendLine($"Фракция: [{faction.Tag}] {faction.Name} — {Stations.TypeName(faction)}");
                 sb.Append($"Тип: {StationTypeName(station.Type)}");
                 if (station.IsDeepSpaceStation)
                     sb.Append(", глубокий космос");
@@ -318,7 +270,7 @@ namespace RuSpaceTools
                 sb.AppendLine();
                 sb.AppendLine($"Id станции: {station.Id}");
                 sb.AppendLine($"Префаб: {station.PrefabName}");
-                sb.AppendLine($"GPS:{StationName(station)}:{station.Position.X:0}:{station.Position.Y:0}:{station.Position.Z:0}:");
+                sb.AppendLine($"GPS:{Stations.Name(station)}:{station.Position.X:0}:{station.Position.Y:0}:{station.Position.Z:0}:");
 
                 if (station.StationEntityId != 0 && MyEntities.TryGetEntityById(station.StationEntityId, out MyCubeGrid grid))
                     sb.AppendLine($"Грид: заспавнен, {grid.DisplayName}, блоков {grid.BlocksCount}");
@@ -449,7 +401,7 @@ namespace RuSpaceTools
                 }
                 int removed = stations.Count(s => RemoveStation(s.Faction, s.Station));
                 RuSpaceToolsPlugin.Log.Info($"eco station clear: {CallerForLog} removed {removed} of {stations.Count} stations ({scope}): "
-                    + string.Join(", ", stations.Select(s => $"{s.Station.Id} [{s.Faction.Tag}] {StationName(s.Station)}")));
+                    + string.Join(", ", stations.Select(s => $"{s.Station.Id} [{s.Faction.Tag}] {Stations.Name(s.Station)}")));
                 if (removed < stations.Count)
                 {
                     RuSpaceToolsPlugin.Log.Warn($"eco station clear: {stations.Count - removed} stations not removed: game fields not found");
@@ -476,7 +428,7 @@ namespace RuSpaceTools
         {
             RunOnGameThread(() =>
             {
-                List<MyFaction> factions = EconomyFactions().ToList();
+                List<MyFaction> factions = Stations.EconomyFactions().ToList();
                 if (factions.Count == 0)
                 {
                     Respond("В мире нет NPC-фракций экономики.");
@@ -488,7 +440,7 @@ namespace RuSpaceTools
                 AppendTypeCounts(sb, stations);
                 sb.AppendLine();
                 foreach (MyFaction faction in factions)
-                    sb.AppendLine($"[{faction.Tag}] {faction.Name} — {FactionTypeName(faction)}, станций: {faction.Stations.Count}");
+                    sb.AppendLine($"[{faction.Tag}] {faction.Name} — {Stations.TypeName(faction)}, станций: {faction.Stations.Count}");
                 Reply("Фракции экономики", sb.ToString());
             });
         }
@@ -547,7 +499,7 @@ namespace RuSpaceTools
         {
             RunOnGameThread(() =>
             {
-                List<IGrouping<string, MyFaction>> types = EconomyFactions().GroupBy(f => f.FactionTypeString).OrderBy(g => g.Key).ToList();
+                List<IGrouping<string, MyFaction>> types = Stations.EconomyFactions().GroupBy(f => f.FactionTypeString).OrderBy(g => g.Key).ToList();
                 if (types.Count == 0)
                 {
                     Respond("В мире нет NPC-фракций экономики.");
@@ -555,7 +507,7 @@ namespace RuSpaceTools
                 }
                 var sb = new StringBuilder();
                 foreach (IGrouping<string, MyFaction> type in types)
-                    sb.AppendLine($"{FactionTypeName(type.First())}: фракций {type.Count()}, станций {type.Sum(f => f.Stations.Count)} — {string.Join(", ", type.Select(f => f.Tag))}");
+                    sb.AppendLine($"{Stations.TypeName(type.First())}: фракций {type.Count()}, станций {type.Sum(f => f.Stations.Count)} — {string.Join(", ", type.Select(f => f.Tag))}");
                 Reply("Типы фракций экономики", sb.ToString());
             });
         }
@@ -566,13 +518,13 @@ namespace RuSpaceTools
         {
             RunOnGameThread(() =>
             {
-                if (!(MySession.Static.Factions.TryGetFactionByTag(tag) is MyFaction faction) || !IsEconomyFaction(faction))
+                if (!(MySession.Static.Factions.TryGetFactionByTag(tag) is MyFaction faction) || !Stations.IsEconomyFaction(faction))
                 {
                     Respond($"NPC-фракция экономики с тегом {tag} не найдена. Список: !eco factions");
                     return;
                 }
 
-                List<IMyFactionStation> stations = faction.Stations.OrderBy(s => s.Type).ThenBy(StationName).ToList();
+                List<IMyFactionStation> stations = faction.Stations.OrderBy(s => s.Type).ThenBy(Stations.Name).ToList();
                 Vector3D? playerPosition = Context.Player?.Character?.GetPosition();
 
                 var sb = new StringBuilder();
@@ -582,7 +534,7 @@ namespace RuSpaceTools
 
                 foreach (IMyFactionStation station in stations)
                 {
-                    sb.Append(StationName(station) + " — " + StationTypeName(station.Type));
+                    sb.Append(Stations.Name(station) + " — " + StationTypeName(station.Type));
                     if (station.IsDeepSpaceStation)
                         sb.Append(", глубокий космос");
                     if (playerPosition.HasValue)
@@ -591,7 +543,7 @@ namespace RuSpaceTools
                         sb.Append(", заспавнена");
                     sb.AppendLine();
                 }
-                Reply($"[{faction.Tag}] {faction.Name} — {FactionTypeName(faction)}", sb.ToString());
+                Reply($"[{faction.Tag}] {faction.Name} — {Stations.TypeName(faction)}", sb.ToString());
             });
         }
 
@@ -612,7 +564,7 @@ namespace RuSpaceTools
                     Respond("Команду нужно выполнять из игры, находясь в персонаже.");
                     return;
                 }
-                if (!(MySession.Static.Factions.TryGetFactionByTag(tag) is MyFaction faction) || !IsEconomyFaction(faction))
+                if (!(MySession.Static.Factions.TryGetFactionByTag(tag) is MyFaction faction) || !Stations.IsEconomyFaction(faction))
                 {
                     Respond($"NPC-фракция экономики с тегом {tag} не найдена. Список: !eco factions");
                     return;
@@ -676,7 +628,7 @@ namespace RuSpaceTools
                     IMyFactionStation near = pair.Value.Stations.FirstOrDefault(s => Vector3D.Distance(s.Position, position) < MinStationSpacing);
                     if (near != null)
                     {
-                        Respond($"До станции [{pair.Value.Tag}] {StationName(near)} {Vector3D.Distance(near.Position, position):0} м, нужно не меньше {MinStationSpacing:0} м.");
+                        Respond($"До станции [{pair.Value.Tag}] {Stations.Name(near)} {Vector3D.Distance(near.Position, position):0} м, нужно не меньше {MinStationSpacing:0} м.");
                         return;
                     }
                 }
@@ -697,10 +649,10 @@ namespace RuSpaceTools
                     station.IsOnPlanetWithAtmosphere = planet.HasAtmosphere;
                 faction.AddStation(station);
                 bool spawning = TrySpawnNow(station, list);
-                RuSpaceToolsPlugin.Log.Info($"eco station place: {CallerForLog} placed station {station.Id} [{faction.Tag}] {StationName(station)}, "
+                RuSpaceToolsPlugin.Log.Info($"eco station place: {CallerForLog} placed station {station.Id} [{faction.Tag}] {Stations.Name(station)}, "
                     + $"{type}, prefab {prefabName}, at {Vector3D.Round(position, 0)}, spawning now: {spawning}");
 
-                Respond($"Станция [{faction.Tag}] {StationName(station)} поставлена: {StationTypeName(type)}{(deep ? ", глубокий космос" : "")}, префаб {prefabName}, {Vector3D.Distance(playerPosition, position):0} м от вас.\n"
+                Respond($"Станция [{faction.Tag}] {Stations.Name(station)} поставлена: {StationTypeName(type)}{(deep ? ", глубокий космос" : "")}, префаб {prefabName}, {Vector3D.Distance(playerPosition, position):0} м от вас.\n"
                     + (spawning ? "Грид станции спавнится." : "Грид появится, когда рядом окажется игрок.")
                     + $"\nМагазин пока пуст: товары появятся со следующим тиком экономики (раз в {MySession.Static.Settings.EconomyTickInSeconds / 60} мин) или сразу после !eco refresh.");
             });
@@ -745,28 +697,28 @@ namespace RuSpaceTools
         private static void SyncStationGps(long identityId, Vector3D? center, double radius, ref int added, ref int skipped, ref int updated, ref int removed)
         {
             Func<Vector3D, bool> inRange = coords => center == null || Vector3D.DistanceSquared(center.Value, coords) <= radius * radius;
-            List<Vector3D> stationCoords = EconomyFactions().SelectMany(f => f.Stations).Select(s => Vector3D.Round(s.Position, 0)).ToList();
+            List<Vector3D> stationCoords = Stations.EconomyFactions().SelectMany(f => f.Stations).Select(Stations.GpsCoords).ToList();
             // a copy: the game hands out a shared list
             List<IMyGps> existing = MyAPIGateway.Session.GPS.GetGpsList(identityId).ToList();
 
-            foreach (IMyGps gps in existing.Where(g => StationGpsName.IsMatch(g.Name ?? "") && inRange(g.Coords) && !stationCoords.Any(c => Vector3D.DistanceSquared(g.Coords, c) < 1)).ToList())
+            foreach (IMyGps gps in existing.Where(g => Stations.IsStationGps(g) && inRange(g.Coords) && !stationCoords.Any(c => Stations.SameSpot(g.Coords, c))).ToList())
             {
                 MyAPIGateway.Session.GPS.RemoveGps(identityId, gps);
                 existing.Remove(gps);
                 removed++;
             }
 
-            foreach (MyFaction faction in EconomyFactions())
+            foreach (MyFaction faction in Stations.EconomyFactions())
             {
                 foreach (IMyFactionStation station in faction.Stations)
                 {
-                    Vector3D coords = Vector3D.Round(station.Position, 0);
+                    Vector3D coords = Stations.GpsCoords(station);
                     if (!inRange(coords))
                         continue;
-                    string name = $"[{faction.FactionTypeString}][{faction.Tag}] {StationName(station)}";
-                    Color color = StationGpsColor(faction);
+                    string name = Stations.GpsName(faction, station);
+                    Color color = Stations.GpsColor(faction);
                     // only our own mark counts: contracts and the market screen put their GPS exactly on the station too
-                    IMyGps gps = existing.FirstOrDefault(g => StationGpsName.IsMatch(g.Name ?? "") && Vector3D.DistanceSquared(g.Coords, coords) < 1);
+                    IMyGps gps = existing.FirstOrDefault(g => Stations.IsStationGps(g) && Stations.SameSpot(g.Coords, coords));
                     if (gps != null)
                     {
                         // marks given earlier: "[TAG][Type]" order, all orange; the player's HUD choice stays
