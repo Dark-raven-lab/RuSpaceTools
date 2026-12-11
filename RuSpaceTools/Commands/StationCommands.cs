@@ -212,7 +212,7 @@ namespace RuSpaceTools
         }
 
         // A removal runs on the second identical call within the time, for the same stations the first call showed.
-        private static readonly Confirmations<string> pendingRemovals = new Confirmations<string>("eco station", 10);
+        private static readonly Confirmations<string> pendingRemovals = new Confirmations<string>(10);
 
         private bool Confirmed(string command, IEnumerable<long> stationIds)
         {

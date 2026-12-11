@@ -17,7 +17,7 @@ namespace RuSpaceTools
     public class ZoneCommands : PluginCommandModule
     {
         // the zone waiting for the confirming !zone remove
-        private static readonly Confirmations<long> pendingRemovals = new Confirmations<long>("zone remove", 10);
+        private static readonly Confirmations<long> pendingRemovals = new Confirmations<long>(10);
 
         // All zones, nearest to the caller first (from the console by id); !zone list numbers them in this order.
         private List<MySafeZone> ZonesInOrder()

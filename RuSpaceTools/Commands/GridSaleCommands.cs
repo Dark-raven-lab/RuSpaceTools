@@ -34,7 +34,7 @@ namespace RuSpaceTools
         // by the sold (largest) grid's EntityId
         private static readonly Dictionary<long, Sale> sales = new Dictionary<long, Sale>();
         // by the buyer's identity: the sale waiting for the confirming repeat
-        private static readonly Confirmations<Sale> pendingBuys = new Confirmations<Sale>("grid buy", 30);
+        private static readonly Confirmations<Sale> pendingBuys = new Confirmations<Sale>(30);
 
         // Why the seller can't sell (or no longer can) this grid, or null. Ownership is checked on the sold grid only,
         // subgrids go along with it.

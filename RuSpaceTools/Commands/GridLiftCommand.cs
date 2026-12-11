@@ -51,7 +51,7 @@ namespace RuSpaceTools
         private static readonly TimeSpan RezeroDelay = TimeSpan.FromSeconds(0.5);
 
         // the grid of the cockpit waiting for the confirming repeat
-        private static readonly Confirmations<long> pending = new Confirmations<long>("grid lift", 30);
+        private static readonly Confirmations<long> pending = new Confirmations<long>(30);
         // by the admin's identity (0 = the console): the root grids of the last list
         private static readonly Dictionary<long, (List<long> Ids, DateTime Expires)> lists = new Dictionary<long, (List<long>, DateTime)>();
         // lifted groups checked again RezeroDelay later

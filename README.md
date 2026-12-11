@@ -161,8 +161,6 @@ powershell -ExecutionPolicy Bypass -File tools\release.ps1 -Publish   # то ж�
   `if (!Enabled(Config.X) || !HasCharacter()) return;`.
 - Отвечать игроку через `Respond(...)` (или `Reply(...)` для длинных текстов), а не `Context.Respond`: ответ попадает в
   лог сервера, по нему видно, почему команда отказала.
-- Временно, на время обкатки рефакторинга, `Confirmations` пишет в лог строки `[confirm debug]` (метод `Debug` в
-  [Confirmations.cs](RuSpaceTools/Utils/Confirmations.cs)). Убрать, когда команды поработают на сервере.
 - Команды из консоли Torch выполняются не в игровом потоке, поэтому команды, доступные из консоли, оборачивают тело в
   `RunOnGameThread`. Команды игроков из чата и так приходят в игровом потоке.
 - В Torch путь команды не может одновременно быть командой и иметь подкоманды (`grid lift` и `grid lift list`

@@ -62,7 +62,7 @@ namespace RuSpaceTools
 
         private static readonly Cooldowns cooldowns = new Cooldowns();
         // the counted request waiting for the confirming repeat
-        private static readonly Confirmations<Request> pending = new Confirmations<Request>("grid cleanvoxels", 10);
+        private static readonly Confirmations<Request> pending = new Confirmations<Request>(10);
         // paid cuts, done a few a tick so neither the server nor the clients get them all at once
         private static readonly List<Cut> queue = new List<Cut>();
         // cuts sent in the last CutSpacingTicks: the range they touch and the tick they were sent

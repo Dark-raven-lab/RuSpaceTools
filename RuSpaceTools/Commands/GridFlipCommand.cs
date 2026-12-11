@@ -31,7 +31,7 @@ namespace RuSpaceTools
 
         private static readonly Cooldowns cooldowns = new Cooldowns();
         // the grid waiting for the confirming repeat
-        private static readonly Confirmations<long> confirmations = new Confirmations<long>("grid flip", 10);
+        private static readonly Confirmations<long> confirmations = new Confirmations<long>(10);
 
         [Command("grid flip", "Перевернуть свой грид, на который вы смотрите, кокпитом вверх (например, опрокинутый ровер), повтор в течение 10 секунд — подтверждение")]
         [Permission(MyPromoteLevel.None)]

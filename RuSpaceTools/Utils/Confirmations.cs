@@ -10,12 +10,9 @@ namespace RuSpaceTools
     {
         private readonly Dictionary<long, (T Target, DateTime Expires)> pending = new Dictionary<long, (T, DateTime)>();
         private readonly IEqualityComparer<T> comparer;
-        // the command, for the debug log
-        private readonly string command;
 
-        public Confirmations(string command, int seconds, IEqualityComparer<T> comparer = null)
+        public Confirmations(int seconds, IEqualityComparer<T> comparer = null)
         {
-            this.command = command;
             Seconds = seconds;
             this.comparer = comparer ?? EqualityComparer<T>.Default;
         }
@@ -42,20 +39,14 @@ namespace RuSpaceTools
         public void Ask(long caller, T target)
         {
             DateTime now = DateTime.Now;
-            string previous = "";
-            if (pending.TryGetValue(caller, out var old))
-                previous = now >= old.Expires ? $", the earlier request expired ({old.Target})" : $", replaces the request for {old.Target}";
             foreach (long expired in pending.Where(p => now >= p.Value.Expires).Select(p => p.Key).ToList())
                 pending.Remove(expired);
             pending[caller] = (target, now.AddSeconds(Seconds));
-            Debug(caller, $"asked about {target}, waits {Seconds} s{previous}");
         }
 
         // The request is used up or dropped.
         public void Cancel(long caller)
         {
-            if (pending.TryGetValue(caller, out var old))
-                Debug(caller, $"request for {old.Target} closed" + (DateTime.Now >= old.Expires ? " (had expired)" : ""));
             pending.Remove(caller);
         }
 
@@ -66,7 +57,6 @@ namespace RuSpaceTools
             if (IsPending(caller, target))
             {
                 pending.Remove(caller);
-                Debug(caller, $"confirmed {target}");
                 return true;
             }
             Ask(caller, target);
@@ -76,13 +66,6 @@ namespace RuSpaceTools
         public void Clear()
         {
             pending.Clear();
-        }
-
-        // TEMPORARY debug (2026-12-04): traces every request, confirmation and expiry while the refactored confirmations
-        // settle in. Remove this method and its calls once the commands have run on the server for a while.
-        private void Debug(long caller, string text)
-        {
-            RuSpaceToolsPlugin.Log.Info($"[confirm debug] {command}: {(caller == 0 ? "console" : Players.Name(caller))} {text}");
         }
     }
 
